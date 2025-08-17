@@ -1,90 +1,72 @@
 import 'package:flutter/material.dart';
+import './questao.dart';
+import 'resposta.dart';
+import './resultado.dart';
 
-void main() {
-  runApp(MyApp());
-}
+main() => runApp(PerguntaApp());
 
-class MyApp extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Lista de Tarefas',
-      home: ListaDeTarefas(),
-    );
+class _PerguntaAppState extends State<PerguntaApp> {
+  var _perguntaSelecionada = 0;
+  final _perguntas = const [
+    {
+      'texto': 'Qual é a sua cor favorita?',
+      'respostas': ['Preto', 'Vermelho', 'Verde', 'Branco'],
+    },
+    {
+      'texto': 'Qual é o seu animal favorito?',
+      'respostas': ['Coelho', 'Cobra', 'Elefante', 'Leão'],
+    },
+    {
+      'texto': 'Qual é o seu instrutor favorito?',
+      'respostas': ['Maria', 'João', 'Leo', 'Pedro'],
+    },
+  ];
+
+  bool get temPerguntaSelecionada {
+    return _perguntaSelecionada < _perguntas.length;
   }
-}
 
-class ListaDeTarefas extends StatefulWidget {
-  @override
-  _ListaDeTarefasState createState() => _ListaDeTarefasState();
-}
-
-class _ListaDeTarefasState extends State<ListaDeTarefas> {
-  List<String> _tarefas = [];
-  TextEditingController _controller = TextEditingController();
-
-  void _adicionarTarefa() {
-    String texto = _controller.text.trim();
-    if (texto.isNotEmpty) {
+  void _responder() {
+    if (temPerguntaSelecionada) {
       setState(() {
-        _tarefas.add(texto);
-        _controller.clear();
+        _perguntaSelecionada++;
       });
     }
   }
-  
-  void _removerTarefa(int index) {
-    setState(() {
-      _tarefas.removeAt(index);
-    });
-  }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text('Minha Lista de Tarefas'),
-      ),
-      body: Column(
-        children: [
-          Padding(
-            padding: EdgeInsets.all(8),
-            child: Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _controller,
-                    decoration: InputDecoration(
-                      labelText: 'Nova Tarefa',
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-                ),
-                SizedBox(width: 8),
-                ElevatedButton(
-                  onPressed: _adicionarTarefa,
-                  child: Text('Adicionar'),
-                )
-              ],
-            ),
-          ),
-          Expanded(
-            child: ListView.builder(
-              itemCount: _tarefas.length,
-              itemBuilder: (context, index) {
-                return ListTile(
-                  title: Text(_tarefas[index]),
-                  trailing: IconButton(
-                    icon: Icon(Icons.delete),
-                    onPressed:() => _removerTarefa(index),
-                  ),
-                );
-              },
-            ),
-          )
-        ],
+    List<String> respostas = temPerguntaSelecionada
+        ? _perguntas[_perguntaSelecionada]['respostas'] as List<String>
+        : [];
+
+    // for(String textoResp in  as List<String>) {
+    //   widgets.add(Resposta(textoResp, _responder));
+    // }
+
+    return MaterialApp(
+      home: Scaffold(
+        appBar: AppBar(
+          title: Text('Perguntas', style: TextStyle(color: Colors.white)),
+          centerTitle: true,
+          backgroundColor: Colors.blue,
+        ),
+        body: temPerguntaSelecionada
+            ? Column(
+                children: [
+                  Questao(_perguntas[_perguntaSelecionada]['texto'].toString()),
+                  ...respostas.map((txt) => Resposta(txt, _responder)).toList(),
+                ],
+              )
+            : Resultado(),
       ),
     );
   }
 }
 
+class PerguntaApp extends StatefulWidget {
+  @override
+  _PerguntaAppState createState() {
+    return _PerguntaAppState();
+  }
+}
